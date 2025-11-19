@@ -1,13 +1,31 @@
 import React from 'react';
 import './App.css';
 import { auth, db } from './firebase/init';
-import { collection, addDoc, getDocs, getDoc, doc, query, where, } from "firebase/firestore"
+import { collection, addDoc, getDocs, getDoc, doc, query, where, updateDoc, deleteDoc, } from "firebase/firestore"
 import { createUserWithEmailAndPassword,
    onAuthStateChanged,
    signInWithEmailAndPassword, signOut } from "firebase/auth";
 function App() {
   const [user, setUser] = React.useState({})
   const [loading, setLoading] = React.useState(true)
+
+async function updatePost() {
+    const hardCodedId = '1ZEPMYxP1AedKN41vF4W'
+    const postRef= doc(db, "posts", hardCodedId)
+    const post = await getPostById(hardCodedId)
+        const newPost= {
+      ...post,
+      title: "Land a $400k job"
+    }
+updateDoc(postRef, newPost)
+console.log(newPost)
+}
+
+function deletePost() {
+  const hardCodedId = '1ZEPMYxP1AedKN41vF4W'
+  const postRef= doc(db, "posts", hardCodedId)
+  deleteDoc(postRef)
+  }
 
   function createPost() {
     const post = {
@@ -24,12 +42,10 @@ function App() {
  console.log(posts)
   }
 
-  async function getPostById() {
-    const hardCodedId = '1ZEPMYxP1AedKN41vF4W'
-    const postRef= doc(db, "posts", hardCodedId)
+  async function getPostById(id) {
+    const postRef= doc(db, "posts", id)
     const postSnap = await getDoc(postRef)
-    const post = postSnap.data()
-console.log(post)
+    return postSnap.data()
   }
 
   async function getPostByUid() {
@@ -86,6 +102,8 @@ return (
     <button onClick={getAllPosts}>Get All Posts</button>
     <button onClick={getPostById}>Get Post By ID</button>
     <button onClick={getPostByUid}>Get Post By User ID</button>
+    <button onClick={updatePost}>Update Post</button>
+    <button onClick={deletePost}>Delete Post</button>
   </div>
 )
 }
